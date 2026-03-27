@@ -1,0 +1,125 @@
+---
+// Filename: index.astro (City Index)
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getLaundromatsByCity } from '../../lib/data-loader';
+
+export async function getStaticPaths() {
+  const grouped = getLaundromatsByCity();
+  return Object.keys(grouped).map((citySlug) => ({
+    params: { city: citySlug },
+    props: { 
+      locations: grouped[citySlug],
+      cityName: grouped[citySlug][0].City 
+    },
+  }));
+}
+
+const { city } = Astro.params;
+const { locations, cityName } = Astro.props;
+const stateName = locations[0]?.State || '';
+---
+
+<BaseLayout 
+  title={`Best Laundromats in ${cityName}, ${stateName}`} 
+  description={`Browse the top-rated laundromats in ${cityName}. Filter by card payment, 24/7 access, and dog wash availability.`}
+>
+  <div class="city-index-container">
+    <header class="city-header">
+      <h1>Laundromats in <span>{cityName}</span></h1>
+      <p>Discover {locations.length} verified laundry locations in {cityName}.</p>
+    </header>
+
+    <div class="location-grid">
+      {locations.map((loc) => (
+        <a href={`/${city}/${loc.Slug}`} class="location-card glass">
+          <div class="card-badges">
+            {loc.Is24Hours && <span class="badge badge-success">24/7</span>}
+            {loc.HasCardPayment && <span class="badge badge-primary">Card</span>}
+          </div>
+          <h3>{loc.BusinessName}</h3>
+          <p class="addr">{loc.StreetAddress}</p>
+          
+          <div class="amenity-preview">
+            {loc.Amenities.slice(0, 3).map(a => <span>{a}</span>)}
+          </div>
+          
+          <div class="card-footer">
+            <span>View Details →</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .city-header {
+    margin: 3rem 0;
+    text-align: center;
+  }
+
+  h1 { font-size: 4rem; letter-spacing: -0.05em; margin-bottom: 0.5rem; }
+  h1 span { color: var(--primary); }
+  .city-header p { color: var(--text-muted); font-size: 1.25rem; }
+
+  .location-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 2rem;
+    margin-top: 4rem;
+  }
+
+  .location-card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s;
+    display: flex;
+    flex-direction: column;
+    min-height: 250px;
+  }
+
+  .glass {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1.5rem;
+    padding: 2rem;
+  }
+
+  .location-card:hover {
+    transform: translateY(-8px);
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(37, 99, 235, 0.4);
+  }
+
+  .card-badges { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+
+  h3 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+  .addr { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem; flex-grow: 1; }
+
+  .amenity-preview {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .amenity-preview span {
+    font-size: 0.7rem;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    color: var(--text-muted);
+  }
+
+  .card-footer {
+    padding-top: 1rem;
+    border-top: 1px solid var(--glass-border);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--primary);
+  }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 2.5rem; }
+  }
+</style>

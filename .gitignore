@@ -1,0 +1,27 @@
+# ============================================================
+# TheLaundryDirectory — .gitignore
+# ============================================================
+
+# --- Data & Raw API Outputs (NEVER commit these) ---
+/data/*.json
+/data/*.csv
+*.log
+
+# --- Environment Variables & Secrets ---
+.env
+.env.local
+secret*.ps1
+
+# --- Node / npm ---
+node_modules/
+.npm/
+
+# --- Editor & OS Artifacts ---
+.vscode/
+.obsidian/
+Thumbs.db
+desktop.ini
+*.DS_Store
+
+# --- Agent context (keep local only) ---
+.agent/

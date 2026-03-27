@@ -1,0 +1,162 @@
+---
+// Filename: [slug].astro
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllLaundromats } from '../../lib/data-loader';
+
+export async function getStaticPaths() {
+  const laundromats = getAllLaundromats();
+  return laundromats.map((location) => ({
+    params: { 
+      city: location.City.toLowerCase().replace(/\s+/g, '-'), 
+      slug: location.Slug 
+    },
+    props: { location },
+  }));
+}
+
+const { location } = Astro.props;
+const { BusinessName, StreetAddress, City, State, Phone, Website, Is24Hours, HasCardPayment, HasDogWash, HasWaterVending, Amenities, VerifiedDate } = location;
+
+const formattedDate = new Date(VerifiedDate).toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric'
+});
+---
+
+<BaseLayout 
+  title={`${BusinessName} in ${City}, ${State}`} 
+  description={`Find address, phone, and amenity details for ${BusinessName} in ${City}. Features include ${Is24Hours ? "24/7 Access, " : ""}${HasCardPayment ? "Card Payment, " : ""}${HasDogWash ? "Dog Wash, " : ""} and more.`}
+>
+  <div class="location-detail-container">
+    
+    <header class="location-header glass">
+      <div class="header-content">
+        <div class="badges">
+          {Is24Hours && <span class="badge badge-success">Open 24/7</span>}
+          {HasCardPayment && <span class="badge badge-primary">Accepts Card</span>}
+          <span class="badge badge-outline">Verified {formattedDate}</span>
+        </div>
+        <h1>{BusinessName}</h1>
+        <p class="address">{StreetAddress}, {City}, {State}</p>
+      </div>
+    </header>
+
+    <div class="grid-layout">
+      <!-- Main Info Section -->
+      <section class="info-section glass">
+        <h2>About this Laundromat</h2>
+        <div class="contact-grid">
+          <div class="contact-item">
+            <strong>Phone</strong>
+            <span>{Phone || "Not listed"}</span>
+          </div>
+          <div class="contact-item">
+            <strong>Website</strong>
+            {Website ? <a href={Website} target="_blank" rel="noopener">{new URL(Website).hostname}</a> : <span>None</span>}
+          </div>
+        </div>
+
+        <div class="data-moat">
+            <h3>The Laundry Directory Verification</h3>
+            <p>Our goal is to provide high-accuracy data that Google Maps misses. Here's what we know about this location:</p>
+            <ul class="moat-items">
+                <li class={HasCardPayment ? "checked" : "unchecked"}>
+                    <span class="icon">{HasCardPayment ? "✓" : "×"}</span>
+                    <strong>Card & Contactless Payment:</strong> {HasCardPayment ? "Yes" : "Unknown/No"}
+                </li>
+                <li class={HasDogWash ? "checked" : "unchecked"}>
+                    <span class="icon">{HasDogWash ? "✓" : "×"}</span>
+                    <strong>Self-Service Dog Wash:</strong> {HasDogWash ? "Yes" : "No"}
+                </li>
+                <li class={HasWaterVending ? "checked" : "unchecked"}>
+                    <span class="icon">{HasWaterVending ? "✓" : "×"}</span>
+                    <strong>Water Refill Station:</strong> {HasWaterVending ? "Yes" : "No"}
+                </li>
+            </ul>
+        </div>
+      </section>
+
+      <!-- Amenities Section -->
+      <section class="amenities-section glass">
+        <h2>Amenities</h2>
+        <div class="amenity-chips">
+          {Amenities.length > 0 ? Amenities.map(amenity => (
+            <span class="chip">{amenity}</span>
+          )) : <p>No specific amenities listed.</p>}
+          {Is24Hours && <span class="chip">24/7 Operation</span>}
+        </div>
+      </section>
+    </div>
+
+  </div>
+</BaseLayout>
+
+<style>
+  .location-detail-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding-top: 2rem;
+  }
+
+  .glass {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1.5rem;
+    padding: 2.5rem;
+  }
+
+  .location-header {
+    margin-bottom: 2rem;
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.1) 0%, rgba(30, 64, 175, 0) 100%);
+  }
+
+  h1 { font-size: 3rem; margin-top: 1rem; letter-spacing: -0.04em; }
+  .address { color: var(--text-muted); font-size: 1.25rem; }
+
+  .grid-layout {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 2rem;
+  }
+
+  h2 { margin-bottom: 1.5rem; font-size: 1.5rem; color: #60a5fa; }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .contact-item strong { display: block; font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; }
+  .contact-item a { color: #60a5fa; text-decoration: none; border-bottom: 1px dashed; }
+
+  .data-moat {
+    background: rgba(30, 58, 138, 0.3);
+    padding: 2rem;
+    border-radius: 1rem;
+    border-left: 4px solid var(--primary);
+  }
+
+  .data-moat h3 { font-size: 1rem; margin-bottom: 0.5rem; color: #93c5fd; }
+  .data-moat p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+
+  .moat-items { list-style: none; }
+  .moat-items li { display: flex; align-items: center; margin-bottom: 0.75rem; font-size: 1rem; }
+  .moat-items .icon { width: 1.5rem; margin-right: 1rem; font-weight: bold; }
+  
+  .checked { color: #4ade80; }
+  .unchecked { color: var(--text-muted); opacity: 0.7; }
+
+  .amenity-chips { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .chip { background: var(--surface); padding: 0.5rem 1rem; border-radius: 0.75rem; border: 1px solid var(--glass-border); font-size: 0.9rem; }
+
+  .badge-outline { border: 1px solid var(--glass-border); color: var(--text-muted); }
+
+  @media (max-width: 900px) {
+    .grid-layout { grid-template-columns: 1fr; }
+    h1 { font-size: 2.5rem; }
+  }
+</style>
